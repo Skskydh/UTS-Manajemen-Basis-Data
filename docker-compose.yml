@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  # SERVICE PERTAMA: POSTGRESQL (Soal 1)
+  postgres:
+    # Soal 1b: Menggunakan versi 14
+    image: postgres:${POSTGRES_VERSION} 
+    # Soal 1a: Nama kontainer: postgres_Salma
+    container_name: ${POSTGRES_CONTAINER_NAME} 
+    restart: always
+    environment:
+      # Soal 1c: Username dan password dari .env
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      # Soal 1d: Expose port 22028 (22XXX)
+      - "22028:5432" 
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/pgdata
+    networks:
+      - my_postgres_network
+
+  # SERVICE KEDUA: PGADMIN4 (Soal 2)
+  pgadmin:
+    # Soal 2b: Menggunakan PGADMIN4
+    image: dpage/pgadmin4
+    # Soal 2a: Nama kontainer: pgadmin_Salma
+    container_name: pgadmin_Salma 
+    restart: always
+    environment:
+      # Kredensial login PGADMIN dari .env
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+    ports:
+    # Soal 2c: Expose port 44028 (44XXX)
+      - "44028:80" 
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - my_postgres_network
+    depends_on:
+      - postgres
+
+# DEKLARASI VOLUME UNTUK PERSISTENSI DATA
+volumes:
+  postgres_data:
+  pgadmin_data:
+
+# DEKLARASI NETWORK KOMUNIKASI INTERNAL
+networks:
+  my_postgres_network:
+    driver: bridge
